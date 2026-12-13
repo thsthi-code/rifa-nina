@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Rifa da Nina — Escolha seu Número</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --text: #231b15;
+      --muted: #6e5f53;
+      --border: #ebe3d5;
+      --accent: #b46528;
+      --accent-dark: #94501c;
+      --accent-soft: #fdf3ea;
+
+      --free-bg: #f2fbf6;
+      --free-bd: #34a874;
+      --free-tx: #145c3d;
+
+      --res-bg: #fff9eb;
+      --res-bd: #e5a93c;
+      --res-tx: #8a5308;
+
+      --unav-bg: #fdecec;
+      --unav-bd: #e04848;
+      --unav-tx: #a31d1d;
+
+      --whatsapp: #169c48;
+      --whatsapp-hover: #12803b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    .paw-icon {
+      width: 1em;
+      height: 1em;
+      fill: currentColor;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: -0.14em;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(35, 27, 21, 0.04);
+    }
+
+    .badge-pet {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--accent-soft);
+      border: 1px solid #f0d5bc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      letter-spacing: -0.015em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    /* Texto explicando o motivo da rifa */
+    .about {
+      background: var(--accent-soft);
+      border: 1px solid #f0d5bc;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .about h2 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-dark);
+    }
+
+    .about p { margin: 0 0 8px; }
+    .about p:last-child { margin-bottom: 0; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      font-size: 0.8rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .dot-free { background: var(--free-bg); color: var(--free-tx); border: 1px solid var(--free-bd); }
+    .dot-res  { background: var(--res-bg);  color: var(--res-tx);  border: 1px solid var(--res-bd); }
+    .dot-unav { background: var(--unav-bg); color: var(--unav-tx); border: 1px solid var(--unav-bd); }
+
+    .reservation-banner {
+      display: none;
+      background: var(--res-bg);
+      border: 1px solid var(--res-bd);
+      color: var(--res-tx);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .reservation-banner.active { display: block; }
+
+    .timer-badge {
+      display: inline-block;
+      font-weight: 700;
+      background: #fef0cc;
+      color: #6d3f04;
+      padding: 3px 9px;
+      border-radius: 8px;
+      margin: 6px 0 8px;
+      font-size: 0.85rem;
+    }
+
+    .wa-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      text-decoration: none;
+      background: var(--whatsapp);
+      color: #ffffff;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-top: 8px;
+      font-size: 0.94rem;
+      transition: background-color 0.15s ease;
+    }
+
+    .wa-btn:hover { background: var(--whatsapp-hover); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-btn, .refresh-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .filter-btn:hover, .refresh-btn:hover {
+      background: var(--accent-soft);
+      border-color: #e2c2a3;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Números menores */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 520px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+        gap: 7px;
+      }
+    }
+
+    .num-tile {
+      border-radius: 10px;
+      padding: 7px 4px;
+      text-align: center;
+      border: 1.5px solid transparent;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.12s ease;
+      user-select: none;
+    }
+
+    .num-tile:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .num-tile .num-label {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .num-tile .num-sub {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.6rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .num-tile.Livre {
+      background: var(--free-bg);
+      border-color: var(--free-bd);
+      color: var(--free-tx);
+      box-shadow: 0 2px 6px rgba(52, 168, 116, 0.08);
+    }
+
+    .num-tile.Livre:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(52, 168, 116, 0.16);
+    }
+
+    .num-tile.Livre:active {
+      transform: scale(0.97);
+    }
+
+    .num-tile.Reservado {
+      background: var(--res-bg);
+      border-color: var(--res-bd);
+      color: var(--res-tx);
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    /* Indisponível em vermelho */
+    .num-tile.Indisponível {
+      background: var(--unav-bg);
+      border-color: var(--unav-bd);
+      color: var(--unav-tx);
+      cursor: not-allowed;
+      opacity: 0.95;
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 0.92rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 27, 21, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 16px 36px rgba(35, 27, 21, 0.2);
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 1.18rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .field { margin-top: 13px; }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #d8cfc2;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      color: var(--text);
+      background: #fffdfb;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    /* Honeypot invisível para humanos */
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-cancel, .btn-confirm {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-cancel {
+      background: #f1ece4;
+      color: var(--text);
+    }
+
+    .btn-confirm {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-confirm:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .btn-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: #b91c1c;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ícone reutilizável de patinha -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display: none;" aria-hidden="true">
+    <symbol id="icon-paw" viewBox="0 0 24 24">
+      <circle cx="7.2" cy="7.5" r="2.1" />
+      <circle cx="12" cy="5.8" r="2.2" />
+      <circle cx="16.8" cy="7.5" r="2.1" />
+      <circle cx="5.2" cy="12.2" r="1.8" />
+      <circle cx="18.8" cy="12.2" r="1.8" />
+      <path d="M12 11.4c-3.1 0-5.6 2.3-5.6 5.1 0 1.9 1.5 3.1 3.3 3.1 1 0 1.7-.4 2.3-.4s1.3.4 2.3.4c1.8 0 3.3-1.2 3.3-3.1 0-2.8-2.5-5.1-5.6-5.1z" />
+    </symbol>
+  </svg>
+
+  <div class="container">
+    <header>
+      <div class="badge-pet">
+        <svg class="paw-icon" aria-hidden="true"><use href="#icon-paw"></use></svg>
+        <span>Rifa Solidária</span>
+      </div>
+      <h1>Rifa da Nina — Escolha seu Número</h1>
+      <p class="subtitle">
+        Toque em um número disponível para reservar por <strong>30 minutos</strong> e envie o comprovante pelo WhatsApp.
+      </p>
+
+      <div class="about">
+        <h2>
+          <svg class="paw-icon" aria-hidden="true"><use href="#icon-paw"></use></svg>
+          Por que essa rifa existe?
+        </h2>
+        <p>
+          A Nina está doente e em tratamento em uma clínica veterinária. Esta rifa foi criada para
+          <strong>arrecadar dinheiro para pagar as despesas médicas e o tratamento dela</strong>.
+        </p>
+        <p>
+          Cada número vendido ajuda diretamente nos custos de exames, medicações e internação.
+          Muito obrigado por abraçar essa causa com a gente! 🐾
+        </p>
+      </div>
+
+      <div class="legend">
+        <span class="dot-free">
+          <svg class="paw-icon" aria-hidden="true"><use href="#icon-paw"></use></svg>
+          Disponível
+        </span>
+        <span class="dot-res">Reservado</span>
+        <span class="dot-unav">Indisponível</span>
+      </div>
+    </header>
+
+    <div id="myReservationBox" class="reservation-banner" aria-live="polite">
+      <div><strong>Sua reserva ativa:</strong> Número <span id="resNumText"></span> — <span id="resNameText"></span></div>
+      <div class="timer-badge">Tempo restante: <span id="countdownText">30:00</span></div>
+      <div style="font-size: 0.85rem;">
+        Envie o comprovante para confirmar o número antes do tempo acabar:
+      </div>
+      <a id="whatsappConfirmLink" class="wa-btn" href="#" target="_blank" rel="noopener noreferrer">
+        Enviar comprovante no WhatsApp
+      </a>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters" role="group" aria-label="Filtrar números">
+        <button class="filter-btn active" data-filter="ALL">Todos</button>
+        <button class="filter-btn" data-filter="Livre">Disponíveis</button>
+        <button class="filter-btn" data-filter="Reservado">Reservados</button>
+        <button class="filter-btn" data-filter="Indisponível">Indisponíveis</button>
+      </div>
+      <button id="refreshBtn" class="refresh-btn" type="button">Atualizar</button>
+    </div>
+
+    <div id="grid" class="grid"></div>
+    <div id="statusMsg" class="status-msg">Carregando números...</div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <h2 id="modalTitle">
+        <svg class="paw-icon" style="color: var(--accent);" aria-hidden="true"><use href="#icon-paw"></use></svg>
+        <span>Reservar número <span id="modalNumLabel"></span></span>
+      </h2>
+      <p class="subtitle">Você terá 30 minutos para enviar o comprovante e confirmar.</p>
+
+      <form id="reserveForm" autocomplete="on">
+        <div class="field">
+          <label for="nomeInput">Seu nome completo</label>
+          <input id="nomeInput" name="nome" type="text" required maxlength="80" placeholder="Ex.: Ana Paula Souza" />
+        </div>
+        <div class="field">
+          <label for="whatsappInput">Seu WhatsApp (com DDD)</label>
+          <input id="whatsappInput" name="whatsapp" type="tel" required inputmode="tel" maxlength="20" placeholder="Ex.: (11) 99999-9999" />
+        </div>
+
+        <!-- Campo honeypot anti-bot -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="websiteInput">Site</label>
+          <input id="websiteInput" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div id="modalFeedback" class="feedback"></div>
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="btn-cancel">Cancelar</button>
+          <button type="submit" id="confirmReserveBtn" class="btn-confirm">
+            <svg class="paw-icon" aria-hidden="true"><use href="#icon-paw"></use></svg>
+            <span>Reservar por 30 min</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      API_URL: 'https://script.google.com/macros/s/AKfycbyLroMBOLQbq70ztOo5ylNIwZI2cDIJo6C8-5ab-AkKz5oazrqXUFP5VXvSxiCr6RPJnw/exec',
+      ORGANIZER_WHATSAPP: '5511987194156',
+      STORAGE_KEY: 'rifa_minha_reserva_v1'
+    };
+
+    const ALLOWED_STATUSES = new Set(['Livre', 'Reservado', 'Indisponível']);
+    let allItems = [];
+    let activeFilter = 'ALL';
+    let selectedNumber = null;
+
+    const gridEl = document.getElementById('grid');
+    const statusMsgEl = document.getElementById('statusMsg');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalNumLabel = document.getElementById('modalNumLabel');
+    const reserveForm = document.getElementById('reserveForm');
+    const nomeInput = document.getElementById('nomeInput');
+    const whatsappInput = document.getElementById('whatsappInput');
+    const websiteInput = document.getElementById('websiteInput');
+    const modalFeedback = document.getElementById('modalFeedback');
+    const confirmReserveBtn = document.getElementById('confirmReserveBtn');
+    const myReservationBox = document.getElementById('myReservationBox');
+
+    function createPawElement() {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'paw-icon');
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#icon-paw');
+      svg.appendChild(use);
+      return svg;
+    }
+
+    function formatTime(totalSeconds) {
+      const safe = Math.max(0, Math.floor(Number(totalSeconds) || 0));
+      const mins = String(Math.floor(safe / 60)).padStart(2, '0');
+      const secs = String(safe % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function sanitizeOrganizerPhone(phone) {
+      const digits = String(phone ?? '').replace(/\D/g, '');
+      return /^\d{10,15}$/.test(digits) ? digits : '';
+    }
+
+    function buildWhatsAppUrl(numero, nome) {
+      const orgPhone = sanitizeOrganizerPhone(CONFIG.ORGANIZER_WHATSAPP);
+      if (!orgPhone) return '#';
+      const msg = `Olá! Acabei de reservar o número ${numero} da rifa em nome de ${nome}. Segue meu comprovante para confirmação.`;
+      return `https://wa.me/${orgPhone}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderMyReservation() {
+      const raw = localStorage.getItem(CONFIG.STORAGE_KEY);
+      if (!raw) {
+        myReservationBox.classList.remove('active');
+        return;
+      }
+
+      try {
+        const data = JSON.parse(raw);
+        const expiresMs = new Date(data.expiresAt).getTime();
+        const remainingSec = Math.floor((expiresMs - Date.now()) / 1000);
+
+        if (!expiresMs || isNaN(expiresMs) || remainingSec <= 0) {
+          localStorage.removeItem(CONFIG.STORAGE_KEY);
+          myReservationBox.classList.remove('active');
+          return;
+        }
+
+        document.getElementById('resNumText').textContent = String(data.numero ?? '');
+        document.getElementById('resNameText').textContent = String(data.nome ?? '');
+        document.getElementById('countdownText').textContent = formatTime(remainingSec);
+
+        const waLink = document.getElementById('whatsappConfirmLink');
+        const url = buildWhatsAppUrl(data.numero, data.nome);
+        waLink.href = url;
+        waLink.style.display = url === '#' ? 'none' : 'inline-flex';
+
+        myReservationBox.classList.add('active');
+      } catch (e) {
+        localStorage.removeItem(CONFIG.STORAGE_KEY);
+        myReservationBox.classList.remove('active');
+      }
+    }
+
+    function renderGrid() {
+      const filtered = allItems.filter((item) => {
+        if (activeFilter === 'ALL') return true;
+        return item.status === activeFilter;
+      });
+
+      gridEl.replaceChildren();
+
+      if (filtered.length === 0) {
+        statusMsgEl.textContent = 'Nenhum número encontrado para este filtro.';
+        statusMsgEl.style.display = 'block';
+        return;
+      }
+
+      statusMsgEl.style.display = 'none';
+
+      filtered.forEach((item) => {
+        const safeStatus = ALLOWED_STATUSES.has(item.status) ? item.status : 'Indisponível';
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = `num-tile ${safeStatus}`;
+
+        const numSpan = document.createElement('span');
+        numSpan.className = 'num-label';
+        numSpan.textContent = String(item.numero ?? '');
+
+        const subSpan = document.createElement('span');
+        subSpan.className = 'num-sub';
+
+        if (safeStatus === 'Livre') {
+          subSpan.appendChild(createPawElement());
+          const labelText = document.createElement('span');
+          labelText.textContent = 'Livre';
+          subSpan.appendChild(labelText);
+          tile.addEventListener('click', () => openModal(String(item.numero)));
+        } else if (safeStatus === 'Reservado') {
+          subSpan.textContent = item.remainingSeconds > 0 ? formatTime(item.remainingSeconds) : 'Reservado';
+          tile.disabled = true;
+        } else {
+          subSpan.textContent = 'Indisp.';
+          tile.disabled = true;
+        }
+
+        tile.appendChild(numSpan);
+        tile.appendChild(subSpan);
+        gridEl.appendChild(tile);
+      });
+    }
+
+    async function loadNumbers() {
+      statusMsgEl.textContent = 'Atualizando números...';
+      statusMsgEl.style.display = 'block';
+
+      try {
+        const res = await fetch(CONFIG.API_URL, { method: 'GET' });
+        const data = await res.json();
+
+        if (!data || !data.ok) {
+          throw new Error(data && data.error ? data.error : 'Falha ao carregar.');
+        }
+
+        allItems = Array.isArray(data.items) ? data.items : [];
+        renderGrid();
+      } catch (err) {
+        statusMsgEl.textContent = 'Não foi possível carregar os números agora. Tente atualizar.';
+        statusMsgEl.style.display = 'block';
+      }
+    }
+
+    function openModal(numero) {
+      selectedNumber = numero;
+      modalNumLabel.textContent = numero;
+      modalFeedback.textContent = '';
+      reserveForm.reset();
+      modalBackdrop.classList.add('open');
+      nomeInput.focus();
+    }
+
+    function closeModal() {
+      modalBackdrop.classList.remove('open');
+      selectedNumber = null;
+    }
+
+    reserveForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedNumber) return;
+
+      if (websiteInput.value.trim() !== '') {
+        modalFeedback.textContent = 'Não foi possível concluir a reserva.';
+        return;
+      }
+
+      const nome = nomeInput.value.trim();
+      const whatsapp = whatsappInput.value.trim();
+      const phoneDigits = whatsapp.replace(/\D/g, '');
+
+      if (nome.length < 2) {
+        modalFeedback.textContent = 'Digite seu nome completo.';
+        return;
+      }
+      if (phoneDigits.length < 10 || phoneDigits.length > 13) {
+        modalFeedback.textContent = 'Digite um WhatsApp válido com DDD.';
+        return;
+      }
+
+      confirmReserveBtn.disabled = true;
+      confirmReserveBtn.querySelector('span').textContent = 'Reservando...';
+      modalFeedback.textContent = '';
+
+      try {
+        const res = await fetch(CONFIG.API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            numero: selectedNumber,
+            nome,
+            whatsapp,
+            website: ''
+          })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data || !data.ok) {
+          modalFeedback.textContent = (data && data.error) || 'Não foi possível reservar este número.';
+          await loadNumbers();
+          return;
+        }
+
+        localStorage.setItem(
+          CONFIG.STORAGE_KEY,
+          JSON.stringify({
+            numero: data.numero,
+            nome: data.nome,
+            expiresAt: data.expiresAt
+          })
+        );
+
+        closeModal();
+        renderMyReservation();
+        await loadNumbers();
+      } catch (err) {
+        modalFeedback.textContent = 'Erro de conexão ao tentar reservar.';
+      } finally {
+        confirmReserveBtn.disabled = false;
+        confirmReserveBtn.querySelector('span').textContent = 'Reservar por 30 min';
+      }
+    });
+
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+      if (e.target === modalBackdrop) closeModal();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadNumbers);
+
+    setInterval(() => {
+      renderMyReservation();
+      allItems.forEach((item) => {
+        if (item.status === 'Reservado' && item.remainingSeconds > 0) {
+          item.remainingSeconds -= 1;
+        }
+      });
+    }, 1000);
+
+    setInterval(loadNumbers, 30000);
+
+    renderMyReservation();
+    loadNumbers();
+  </script>
+</body>
+</html>
